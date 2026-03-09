@@ -42,7 +42,10 @@ Route::get('fruits/{fruitId}/harvests', [HarvestController::class, 'getByFruit']
 Route::get('harvests/summary/by-fruit', [HarvestController::class, 'summaryByFruit']);
 Route::get('harvests/summary/monthly', [HarvestController::class, 'monthlySummary']);
 
+//for dashboard summary
 Route::get('/summary/weekly-totals', [HarvestController::class, 'weeklySummaryTotals']);
+//for analytics Summary
+Route::get('/summary/analytics-totals', [HarvestController::class, 'analytics_totals']);
 
 // User routes
 // Public user routes - no authentication required

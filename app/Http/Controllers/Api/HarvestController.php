@@ -284,25 +284,50 @@ class HarvestController extends Controller
         ]);
     }
 
+    //for dashboard
      public function weeklySummaryTotals()
-{
-    $startOfWeek = now()->startOfWeek()->toDateTimeString(); // string
-    $endOfWeek = now()->endOfWeek()->toDateTimeString();     // string
+        {
+            $startOfWeek = now()->startOfWeek()->toDateTimeString(); 
+            $endOfWeek = now()->endOfWeek()->toDateTimeString();    
 
-    $totalTrees = \App\Models\Tree::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
-    $totalFlowers = \App\Models\Flower::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
-    $totalFruits = \App\Models\Fruit::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
-    $totalWeight = \App\Models\FruitWeight::whereBetween('created_at', [$startOfWeek, $endOfWeek])->sum('weight');
+            $totalTrees = \App\Models\Tree::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+            $totalFlowers = \App\Models\Flower::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+            $totalFruits = \App\Models\Fruit::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+            $totalWeight = \App\Models\FruitWeight::whereBetween('created_at', [$startOfWeek, $endOfWeek])->sum('weight');
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total_trees' => $totalTrees,
+                    'total_flowers' => $totalFlowers,
+                    'total_fruits' => $totalFruits,
+                    'total_weight_kg' => round($totalWeight, 2),
+                    'week_start' => date('Y-m-d', strtotime($startOfWeek)),
+                    'week_end' => date('Y-m-d', strtotime($endOfWeek)),
+                ]
+            ]);
+        }
+
+
+ public function analytics_totals()
+{
+    $currentYear = now()->year;
+
+    // Total harvest for the year
+    $totalHarvest = Harvest::whereYear('harvest_at', $currentYear)->sum('ripe_quantity');
+
+    // Total weight for the year
+    $totalWeight = FruitWeight::whereYear('created_at', $currentYear)->sum('weight');
+
+    // Total waste for all time (or can also filter by year if needed)
+    $totalWaste = Waste::sum('waste_quantity');
 
     return response()->json([
         'success' => true,
         'data' => [
-            'total_trees' => $totalTrees,
-            'total_flowers' => $totalFlowers,
-            'total_fruits' => $totalFruits,
+            'total_harvest' => $totalHarvest,
             'total_weight_kg' => round($totalWeight, 2),
-            'week_start' => date('Y-m-d', strtotime($startOfWeek)),
-            'week_end' => date('Y-m-d', strtotime($endOfWeek)),
+            'total_waste' => $totalWaste,
         ]
     ]);
 }
