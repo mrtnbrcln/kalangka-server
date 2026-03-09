@@ -94,3 +94,4 @@ Route::get('/summary/weekly-totals', [HarvestController::class, 'weeklySummaryTo
 Route::get('/summary/analytics-totals', [HarvestController::class, 'analytics_totals']);
 //tree
 Route::post('/trees/register-tree', [TreeController::class, 'web_store']);
+Route::post('/trees/{id}/update-tree', [TreeController::class, 'update_tree']);

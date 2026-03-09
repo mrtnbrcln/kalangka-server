@@ -336,4 +336,50 @@ public function web_store(Request $request)
             ], 500);
         }
     }
+
+    public function update_tree(Request $request, $id)
+    {
+        $tree = Tree::find($id);
+
+        if (!$tree) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tree not found'
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'description' => 'required|string|max:2000',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'status' => 'required|string|in:active,inactive,removed',
+            'type' => 'required|string|max:100',
+            'image_url' => 'nullable|string|max:500',
+            'is_synced' => 'boolean'
+        ]);
+
+        try {
+
+            // if new image provided
+            if ($request->has('image_url')) {
+                $validated['image_url'] = $request->image_url;
+            }
+
+            $tree->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Tree updated successfully',
+                'data' => $tree
+            ], 200);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update tree',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
