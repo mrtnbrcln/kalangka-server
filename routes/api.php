@@ -42,10 +42,6 @@ Route::get('fruits/{fruitId}/harvests', [HarvestController::class, 'getByFruit']
 Route::get('harvests/summary/by-fruit', [HarvestController::class, 'summaryByFruit']);
 Route::get('harvests/summary/monthly', [HarvestController::class, 'monthlySummary']);
 
-//for dashboard summary
-Route::get('/summary/weekly-totals', [HarvestController::class, 'weeklySummaryTotals']);
-//for analytics Summary
-Route::get('/summary/analytics-totals', [HarvestController::class, 'analytics_totals']);
 
 // User routes
 // Public user routes - no authentication required
@@ -91,3 +87,10 @@ Route::delete('wastes/{id}/force', [WasteController::class, 'forceDelete']);
 // Fryut weight routes
 Route::apiResource('fruit-weights', FruitWeightController::class);
 
+//other web routes
+//for dashboard summary
+Route::get('/summary/weekly-totals', [HarvestController::class, 'weeklySummaryTotals']);
+//for analytics Summary
+Route::get('/summary/analytics-totals', [HarvestController::class, 'analytics_totals']);
+//tree
+Route::post('/trees/register-tree', [TreeController::class, 'web_store']);

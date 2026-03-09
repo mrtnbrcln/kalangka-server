@@ -7,8 +7,11 @@ use App\Http\Requests\StoreTreeRequest;
 use App\Http\Requests\UpdateTreeRequest;
 use App\Models\Tree;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class TreeController extends Controller
 {
@@ -255,5 +258,82 @@ class TreeController extends Controller
                 ]
             ]
         ]);
+    }
+
+    //web store
+    
+public function web_store(Request $request) 
+    {
+        $validated = $request->validate([
+            'id' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('trees', 'id')
+            ],
+            'description' => 'required|string|max:2000',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'status' => 'required|string|in:active,inactive,removed',
+            'type' => 'required|string|max:100',
+            'is_synced' => 'boolean',
+            'image' => 'required|image|max:5120'
+        ]);
+
+        $validated['is_synced'] = $validated['is_synced'] ?? true;
+
+        try {
+
+            if ($request->hasFile('image')) {
+
+                $file = $request->file('image');
+
+                $filename = 'tree_' . $validated['id'] . '_' . time() . '.' . $file->getClientOriginalExtension();
+
+                $bucket = 'kalangka';
+
+                $supabaseUrl = env('SUPABASE_URL');
+                $supabaseKey = env('SUPABASE_SERVICE_KEY');
+
+                $uploadUrl = $supabaseUrl . "/storage/v1/object/" . $bucket . "/" . $filename;
+
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $supabaseKey,
+                    'apikey' => $supabaseKey,
+                    'Content-Type' => $file->getMimeType()
+                ])->withBody(
+                    file_get_contents($file->getRealPath()),
+                    $file->getMimeType()
+                )->post($uploadUrl);
+
+                if (!$response->successful()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Failed to upload image to Supabase',
+                        'error' => $response->body()
+                    ], 500);
+                }
+
+                // public URL
+                $validated['image_url'] =
+                    $supabaseUrl . "/storage/v1/object/public/" . $bucket . "/" . $filename;
+            }
+
+            $tree = Tree::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Tree registered successfully',
+                'data' => $tree
+            ], 201);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to register tree',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }
