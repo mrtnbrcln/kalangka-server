@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\FruitWeightController;
 
 // Tree API Routes\
 Route::apiResource('trees', TreeController::class);
+Route::post('/trees', [TreeController::class, 'store'])->middleware('check.token');
 
 // Flower routes api
 Route::apiResource("flowers", FlowerController::class);
@@ -40,6 +41,8 @@ Route::apiResource('harvests', HarvestController::class);
 Route::get('fruits/{fruitId}/harvests', [HarvestController::class, 'getByFruit']);
 Route::get('harvests/summary/by-fruit', [HarvestController::class, 'summaryByFruit']);
 Route::get('harvests/summary/monthly', [HarvestController::class, 'monthlySummary']);
+
+Route::get('/summary/weekly-totals', [HarvestController::class, 'weeklySummaryTotals']);
 
 // User routes
 // Public user routes - no authentication required
@@ -84,3 +87,4 @@ Route::delete('wastes/{id}/force', [WasteController::class, 'forceDelete']);
 
 // Fryut weight routes
 Route::apiResource('fruit-weights', FruitWeightController::class);
+

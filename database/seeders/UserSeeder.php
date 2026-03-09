@@ -14,6 +14,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        User::truncate();
         $users = [
             [
                 'id' => 'b8caf6c4-4b8d-4447-8ffc-f335f2eba7ae',

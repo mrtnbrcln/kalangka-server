@@ -283,4 +283,27 @@ class HarvestController extends Controller
             'data' => $summary
         ]);
     }
+
+     public function weeklySummaryTotals()
+{
+    $startOfWeek = now()->startOfWeek()->toDateTimeString(); // string
+    $endOfWeek = now()->endOfWeek()->toDateTimeString();     // string
+
+    $totalTrees = \App\Models\Tree::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+    $totalFlowers = \App\Models\Flower::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+    $totalFruits = \App\Models\Fruit::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+    $totalWeight = \App\Models\FruitWeight::whereBetween('created_at', [$startOfWeek, $endOfWeek])->sum('weight');
+
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'total_trees' => $totalTrees,
+            'total_flowers' => $totalFlowers,
+            'total_fruits' => $totalFruits,
+            'total_weight_kg' => round($totalWeight, 2),
+            'week_start' => date('Y-m-d', strtotime($startOfWeek)),
+            'week_end' => date('Y-m-d', strtotime($endOfWeek)),
+        ]
+    ]);
+}
 }
